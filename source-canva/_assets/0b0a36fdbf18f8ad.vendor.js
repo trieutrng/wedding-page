@@ -1,0 +1,2 @@
+"use strict";(globalThis.webpackChunk_canva_web=globalThis.webpackChunk_canva_web||[]).push([[25963],{930608:(a,b,c)=>{const e=c.p+"wasm/65946e3e9bb1058a3fa84bc5ef35bfa6.wasm";c.d(b,["A",0,e])},923448:(a,b,c)=>{const e=c.p+"data/v2/53cb355aae84cfe06323144849c00044.data";c.d(b,["A",0,e])},183595:(a,b,c)=>{const e=c.p+"data/v2/48b2be50cf94dceb79d17b86bfa4c1a6.data";c.d(b,["A",0,e])}}]);
+//# sourceMappingURL=sourcemaps/0b0a36fdbf18f8ad.vendor.js.map
