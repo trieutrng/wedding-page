@@ -5,13 +5,30 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <script>document.documentElement.classList.add("js-anim");</script>
   <title>Our Wedding — Save the Date</title>
-  <meta name="description" content="Celebrate our wedding with us — save the date, venue details, program, gift registry, and contacts.">
+  <meta name="description" content="Celebrate our wedding with us — save the date, venue details, program, wishes, and contacts.">
   <link rel="icon" href="favicon.png" type="image/png">
   <link rel="preload" href="assets/fonts/display-regular.woff" as="font" type="font/woff" crossorigin>
   <link rel="preload" href="assets/fonts/body-regular.woff" as="font" type="font/woff" crossorigin>
-  <link rel="stylesheet" href="css/styles.css?v=4">
+  <link rel="stylesheet" href="css/styles.css?v=16">
 </head>
 <body>
+  <!-- Decorative garden margins, shown only when the viewport is wider than
+       the 1200px page. -->
+  <div class="garden" aria-hidden="true">
+    <div class="garden__side garden__side--left">
+      <div class="garden__hedge"></div>
+      <img class="garden__bloom garden__bloom--a" src="assets/images/flower.webp" alt="" loading="lazy" decoding="async">
+      <img class="garden__bloom garden__bloom--b" src="assets/images/flower.webp" alt="" loading="lazy" decoding="async">
+      <img class="garden__bloom garden__bloom--c" src="assets/images/flower.webp" alt="" loading="lazy" decoding="async">
+    </div>
+    <div class="garden__side garden__side--right">
+      <div class="garden__hedge"></div>
+      <img class="garden__bloom garden__bloom--d" src="assets/images/flower.webp" alt="" loading="lazy" decoding="async">
+      <img class="garden__bloom garden__bloom--e" src="assets/images/flower.webp" alt="" loading="lazy" decoding="async">
+      <img class="garden__bloom garden__bloom--f" src="assets/images/flower.webp" alt="" loading="lazy" decoding="async">
+    </div>
+  </div>
+
   <main>
     <!-- ============================================================
          HERO
@@ -21,9 +38,9 @@
       <div class="hero__collage">
         <img class="hero__tulips" src="assets/images/hero-tulips.webp" alt="" aria-hidden="true">
         <img class="hero__couple" src="assets/images/hero-couple.webp" alt="Portrait of the couple">
-        <img class="hero__star hero__star--one" src="assets/images/star.webp" alt="" aria-hidden="true">
-        <img class="hero__star hero__star--two" src="assets/images/star.webp" alt="" aria-hidden="true">
-        <img class="hero__star hero__star--three" src="assets/images/star.webp" alt="" aria-hidden="true">
+        <img class="hero__flower hero__flower--one" src="assets/images/flower.webp" alt="" aria-hidden="true">
+        <img class="hero__flower hero__flower--two" src="assets/images/flower.webp" alt="" aria-hidden="true">
+        <img class="hero__flower hero__flower--three" src="assets/images/flower.webp" alt="" aria-hidden="true">
       </div>
 
       <div class="hero__content">
@@ -286,39 +303,43 @@
     </section>
 
     <!-- ============================================================
-         GIFT REGISTRY
-         EDIT: registry text, email address, and QR image.
+         WISHES
+         Guests leave a note for the couple through /api/wishes.
+         See README for the local server and Cloudflare deployment notes.
          ============================================================ -->
-    <section class="registry" id="registry" aria-labelledby="registry-title">
-      <div class="registry__band" aria-hidden="true">
-        <img src="assets/images/registry-band.webp" alt="">
+    <section class="wishes" id="wishes" aria-labelledby="wishes-title">
+      <div class="wishes__band" aria-hidden="true">
+        <img src="assets/images/wishes-band.webp" alt="">
       </div>
 
-      <div class="registry__inner">
-        <h2 class="display registry__title" id="registry-title">gift registry</h2>
+      <div class="wishes__inner">
+        <h2 class="display wishes__title" id="wishes-title">wishes for the couple</h2>
+        <p class="wishes__intro">
+          Your words are the keepsake we&rsquo;ll treasure most. Leave a wish, a little advice,
+          or a memory for us to open on our wedding day.
+        </p>
 
-        <div class="registry__grid">
-          <figure class="registry__qr">
-            <!-- EDIT: replace this file with your real QR code, or remove the figure. -->
-            <img src="assets/images/qr-placeholder.svg" alt="QR code placeholder">
-            <figcaption class="sr-only">Placeholder QR code — replace with your registry QR code.</figcaption>
-          </figure>
+        <div class="wishes__actions">
+          <button class="button wishes__open" id="open-wish-form" type="button"
+            aria-haspopup="dialog" aria-controls="wish-form-dialog">give a wish</button>
+        </div>
 
-          <div class="registry__copy">
-            <p class="registry__lead display">Your presence is truly the best gift we could ask for.</p>
-            <p>
-              But if you feel called to give a little something, we&rsquo;ve put together a small
-              registry with some of our most wished-for items at Sining Spaces. Email
-              <a href="mailto:hello@reallygreatsite.com">hello@reallygreatsite.com</a> with the
-              Registry No. 12345 as the subject line for our updated gift list. Alternatively, if
-              you prefer to support us as we begin our married life, a contribution to our future
-              would mean so much. Scan the QR on this page or email us at
-              <a href="mailto:hello@reallygreatsite.com">hello@reallygreatsite.com</a> for our
-              details.
-            </p>
-            <p>Thank you for being part of this milestone with us.</p>
+        <p class="wishes__status" id="wishes-status" role="status" aria-live="polite">gathering the wishes&hellip;</p>
+        <div class="wishes__lanes" id="wishes-lanes" role="group" aria-label="Wishes from friends and family" hidden>
+          <div class="wishes__lane">
+            <div class="wishes__track">
+              <div class="wishes__group" data-wishes-lane="1"></div>
+            </div>
+          </div>
+          <div class="wishes__lane wishes__lane--reverse" id="wishes-lane-2" hidden>
+            <div class="wishes__track">
+              <div class="wishes__group" data-wishes-lane="2"></div>
+            </div>
           </div>
         </div>
+        <noscript>
+          <p class="wishes__note">Please enable JavaScript to read the wishes and leave one of your own.</p>
+        </noscript>
       </div>
     </section>
 
@@ -362,6 +383,59 @@
     </section>
   </main>
 
+  <!-- Wish form -->
+  <dialog class="wish-dialog wish-form-dialog" id="wish-form-dialog" aria-labelledby="wish-form-title">
+    <button class="wish-dialog__close" type="button" data-close-dialog aria-label="Close wish form">&times;</button>
+    <h2 class="display wish-dialog__title" id="wish-form-title">leave a wish</h2>
+    <p class="wish-dialog__intro">A few words for us to keep. We&rsquo;ll read every one.</p>
+
+    <form class="wish-form" id="wish-form">
+      <div class="wish-field">
+        <label for="wish-name">your name</label>
+        <input id="wish-name" name="name" type="text" maxlength="60" autocomplete="name" required>
+      </div>
+
+      <fieldset class="wish-field wish-field--side">
+        <legend>you are a friend of</legend>
+        <div class="wish-options">
+          <label class="wish-option">
+            <input type="radio" name="side" value="bride" required>
+            <span>the bride</span>
+          </label>
+          <label class="wish-option">
+            <input type="radio" name="side" value="groom" required>
+            <span>the groom</span>
+          </label>
+        </div>
+      </fieldset>
+
+      <div class="wish-field">
+        <label for="wish-message">your wish</label>
+        <textarea id="wish-message" name="message" rows="4" maxlength="500" required></textarea>
+        <span class="wish-field__count" id="wish-charcount" aria-hidden="true">0 / 500</span>
+      </div>
+
+      <div class="wish-honey" aria-hidden="true">
+        <label for="wish-website">Website</label>
+        <input id="wish-website" name="website" type="text" tabindex="-1" autocomplete="off">
+      </div>
+
+      <p class="wish-form__error" id="wish-form-error" role="alert" hidden></p>
+      <button class="button wish-form__submit" id="wish-submit" type="submit">send wish</button>
+    </form>
+  </dialog>
+
+  <!-- Reading a wish -->
+  <dialog class="wish-dialog wish-view-dialog" id="wish-view-dialog" aria-labelledby="wish-view-title">
+    <button class="wish-dialog__close" type="button" data-close-dialog aria-label="Close wish">&times;</button>
+    <h2 class="sr-only" id="wish-view-title">a wish for the couple</h2>
+    <div class="wish-view__seal" aria-hidden="true">j &amp; d</div>
+    <p class="wish-view__eyebrow display">a wish for the couple</p>
+    <blockquote class="wish-view__message" id="wish-view-message"></blockquote>
+    <p class="wish-view__from" id="wish-view-from"></p>
+    <p class="wish-view__side" id="wish-view-side"></p>
+  </dialog>
+
   <!-- Large preview for the polaroid and venue photos -->
   <div class="photo-preview" role="dialog" aria-modal="true" aria-label="Photo preview" aria-hidden="true">
     <button class="photo-preview__close" type="button" aria-label="Close preview">&times;</button>
@@ -404,9 +478,10 @@
   </button>
 
   <script src="https://w.soundcloud.com/player/api.js"></script>
-  <script src="js/main.js"></script>
+  <script src="js/main.js?v=9"></script>
   <script src="js/gallery-shuffle.js?v=4"></script>
   <script src="js/photo-preview.js?v=4"></script>
+  <script src="js/wishes.js?v=5"></script>
   <script src="js/record-player.js"></script>
 </body>
 </html>

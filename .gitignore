@@ -1,1 +1,7 @@
 .DS_Store
+
+# Local wishes written by server.mjs (production wishes live in KV)
+.local/
+
+# Wrangler local state
+.wrangler/

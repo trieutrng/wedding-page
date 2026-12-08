@@ -27,12 +27,12 @@
     /* Hero */
     { sel: ".hero__tulips", x: -36.8, y: -48, r: 5, base: -10, delay: 0.05 },
     { sel: ".hero__couple", x: -39.8, y: 38.5, r: -5, delay: 0.1 },
-    { sel: ".hero__star--one", x: -26.2, y: -10.1, r: -3, base: -8, delay: 0.16 },
-    { sel: ".hero__star--two", x: -11.1, y: -16.8, r: 3, base: 8, delay: 0.2 },
-    { sel: ".hero__star--three", x: -38.3, y: -18.7, r: 1, base: -4, delay: 0.24 },
+    { sel: ".hero__flower--one", x: -26.2, y: -10.1, r: -3, base: -16, delay: 0.16 },
+    { sel: ".hero__flower--two", x: -11.1, y: -16.8, r: 3, base: 18, delay: 0.2 },
+    { sel: ".hero__flower--three", x: -38.3, y: -18.7, r: 1, base: 6, delay: 0.24 },
     { sel: ".hero__title", x: 60.1, y: -33.7, r: -5, delay: 0.12 },
     { sel: ".hero__date", x: 54.9, y: 18.4, r: 5, delay: 0.3 },
-    { sel: ".button", x: 40.6, y: 10.9, r: -5, delay: 0.42 },
+    { sel: ".hero__content .button", x: 40.6, y: 10.9, r: -5, delay: 0.42 },
 
     /* Story */
     { sel: ".story__content", x: -51.2, y: 38.2, r: -5, delay: 0.1 },
@@ -73,12 +73,12 @@
     { sel: ".program__list li:nth-child(4) .program__time", x: -34.8, y: 9.8, r: -5, delay: 0.65 },
     { sel: ".program__list li:nth-child(4) .program__event", x: 60.2, y: 9.8, r: -5, delay: 0.7 },
 
-    /* Gift registry */
-    { sel: ".registry__band", x: -50, y: 0, r: 0, delay: 0 },
-    { sel: ".registry__title", x: 3.5, y: -19.9, r: -5, delay: 0.1 },
-    { sel: ".registry__qr", x: -19.6, y: 27.9, r: -5, delay: 0.2 },
-    { sel: ".registry__lead", x: 60, y: -24.8, r: 5, delay: 0.25 },
-    { sel: ".registry__copy > p:not(.registry__lead)", x: 60, y: 26.3, r: 5, delay: 0.32, stagger: 0.08 },
+    /* Wishes */
+    { sel: ".wishes__band", x: -50, y: 0, r: 0, delay: 0 },
+    { sel: ".wishes__title", x: 3.5, y: -19.9, r: -5, delay: 0.1 },
+    { sel: ".wishes__intro", x: 60, y: -24.8, r: 5, delay: 0.18 },
+    { sel: ".wishes__actions", x: 60, y: 26.3, r: 5, delay: 0.25 },
+    { sel: ".wishes__lanes", x: 40.6, y: 10.9, r: -5, delay: 0.32 },
 
     /* Contact */
     { sel: ".contact__title", x: -60.6, y: -20.6, r: -5, delay: 0 },
