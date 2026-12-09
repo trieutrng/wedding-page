@@ -42,9 +42,13 @@ HTTP.
 ├── js/wishes.js            # Rolling wish lanes, form, and reading dialogs
 ├── js/record-player.js     # Floating film-reel/SoundCloud playback control
 ├── server.mjs              # Local server + /api/wishes (JSON file storage)
-├── lib/wishes.mjs          # Shared wish validation for both backends
+├── lib/
+│   ├── wishes.mjs          # Shared wish validation for both backends
+│   └── security.mjs        # Turnstile verification and IP hashing
 ├── functions/
-│   └── api/wishes.js       # Cloudflare Pages Function (KV storage)
+│   └── api/
+│       ├── wishes.js       # Cloudflare Pages Function (KV storage)
+│       └── config.js       # Public Turnstile site-key config
 ├── .local/                 # Local wishes JSON (created by server.mjs, ignored)
 ├── assets/
 │   ├── fonts/              # Fonts extracted from the original Canva export
@@ -224,6 +228,67 @@ and 1 GB of storage. Wishes are a few hundred bytes each.
   `/api/wishes` function runs. If you already use Netlify or Vercel, the same
   API contract can be ported to a function using Netlify Blobs or another
   key-value store without changing the front end.
+
+## Protecting the wishes form
+
+The endpoint already enforces length limits, a honeypot, and a short-lived
+per-IP throttle. For real protection against scripts, add **Cloudflare
+Turnstile** (free). It lets anonymous guests confirm they are human without an
+account.
+
+### Turnstile setup
+
+1. In Cloudflare, open **Turnstile → Add widget**.
+   - Hostnames: your `*.pages.dev` hostname and any custom domain.
+   - Widget mode: **Managed** (recommended).
+2. Copy the **site key** and **secret key**.
+3. Open the Pages project → **Settings → Variables and Secrets** and add:
+   - `TURNSTILE_SITE_KEY` — the public site key
+   - `TURNSTILE_SECRET` — the secret key (store it as a secret)
+   - Optional: `WISH_RATE_LIMIT` (default `20`)
+   - Optional: `WISH_RATE_WINDOW_MINUTES` (default `10`)
+4. Redeploy. `GET /api/config` returns the public site key; the form loads
+   Turnstile only when both keys are configured, and `POST /api/wishes`
+   verifies every token with Cloudflare before saving.
+
+If neither key is set, Turnstile is disabled but the rate limit still applies.
+If exactly one key is set, POST returns 503 rather than silently allowing
+unverified wishes.
+
+To test locally with Cloudflare’s always-pass test keys:
+
+```bash
+TURNSTILE_SITE_KEY=1x00000000000000000000AA \
+TURNSTILE_SECRET=1x0000000000000000000000000000000AA \
+node server.mjs
+```
+
+### Per-IP rate limit
+
+Production and the local server apply a fixed-window limit per IP (default 20
+submissions per 10 minutes). The address comes from Cloudflare’s
+`CF-Connecting-IP` header; only a short-lived hash of it is stored in KV under a
+`rate:` key, never the raw address. This is a **backstop**: KV is eventually
+consistent, and guests behind venue Wi-Fi share one public IP, so keep the
+limit generous. Turnstile is the main defense.
+
+### Blocking or throttling IPs at the edge
+
+Cloudflare exposes the visitor IP, so you can add network-level rules — but
+they operate on a Cloudflare **zone**, so attach a custom domain (or use a
+domain already on Cloudflare) to the Pages project first. Under
+**Security → WAF**:
+
+- **Rate limiting rule:** match `POST` requests to `/api/wishes`, count by IP,
+  and block briefly if a single IP sends a burst (for example 20 requests per
+  minute). A venue’s shared Wi-Fi may submit several legitimate wishes at
+  once, so avoid very low daily caps.
+- **Custom rule:** to hard-block a specific address, use an expression such as
+  `ip.src eq 203.0.113.10` with the Block action.
+
+IP-only filtering is imperfect: NAT groups many guests together, mobile
+networks rotate addresses, and bots can rotate too. Use Turnstile plus the
+rate limit, and reserve WAF blocks for obvious abuse.
 
 ## Notes
 

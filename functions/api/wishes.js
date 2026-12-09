@@ -5,9 +5,13 @@ import {
   normalizeWish,
   sanitizeWishes,
 } from "../../lib/wishes.mjs";
+import { hashIp, verifyTurnstile } from "../../lib/security.mjs";
 
 const encoder = new TextEncoder();
 const WISH_PREFIX = "wish:";
+const RATE_PREFIX = "rate:";
+const DEFAULT_RATE_LIMIT = 20;
+const DEFAULT_RATE_WINDOW_MINUTES = 10;
 
 function json(body, status = 200) {
   return new Response(JSON.stringify(body), {
@@ -18,6 +22,68 @@ function json(body, status = 200) {
       "x-content-type-options": "nosniff",
     },
   });
+}
+
+function turnstileState(env) {
+  const site = Boolean(env.TURNSTILE_SITE_KEY);
+  const secret = Boolean(env.TURNSTILE_SECRET);
+  return { enabled: site && secret, misconfigured: site !== secret };
+}
+
+function rateSettings(env) {
+  const configuredLimit = Number.parseInt(env.WISH_RATE_LIMIT, 10);
+  const configuredWindow = Number.parseInt(env.WISH_RATE_WINDOW_MINUTES, 10);
+
+  return {
+    limit:
+      Number.isFinite(configuredLimit) && configuredLimit > 0
+        ? Math.min(configuredLimit, 100)
+        : DEFAULT_RATE_LIMIT,
+    windowMs:
+      (Number.isFinite(configuredWindow) && configuredWindow > 0
+        ? Math.min(configuredWindow, 1440)
+        : DEFAULT_RATE_WINDOW_MINUTES) * 60 * 1000,
+  };
+}
+
+/**
+ * Best-effort per-IP throttle. KV is eventually consistent, so this is a
+ * backstop rather than a precise quota; Turnstile is the primary bot defence.
+ * Only a short-lived hash of the IP is stored.
+ */
+async function enforceRateLimit(env, ip) {
+  if (!ip) return { ok: true };
+
+  const { limit, windowMs } = rateSettings(env);
+  const now = Date.now();
+  const bucket = Math.floor(now / windowMs);
+  const key = `${RATE_PREFIX}${await hashIp(ip)}:${bucket}`;
+
+  let count = 0;
+  try {
+    const raw = await env.WISHES.get(key);
+    count = Number.parseInt(raw || "0", 10) || 0;
+  } catch (error) {
+    console.error("Could not read rate limit:", error);
+    return { ok: true };
+  }
+
+  if (count >= limit) {
+    return {
+      ok: false,
+      retryAfter: Math.ceil((windowMs - (now % windowMs)) / 1000),
+    };
+  }
+
+  try {
+    await env.WISHES.put(key, String(count + 1), {
+      expirationTtl: Math.ceil(windowMs / 1000) + 60,
+    });
+  } catch (error) {
+    console.error("Could not write rate limit:", error);
+  }
+
+  return { ok: true };
 }
 
 /**
@@ -91,13 +157,42 @@ export async function onRequestPost({ request, env }) {
       return json({ ok: true, wish: null }, 201);
     }
 
+    if (!env.WISHES) {
+      throw new Error("Missing KV binding: WISHES");
+    }
+
+    const turnstile = turnstileState(env);
+    if (turnstile.misconfigured) {
+      console.error("Turnstile is misconfigured: set both TURNSTILE_SITE_KEY and TURNSTILE_SECRET.");
+      return json({ error: "Wish verification is not configured correctly." }, 503);
+    }
+
+    const ip = request.headers.get("CF-Connecting-IP") || "";
+
+    if (turnstile.enabled) {
+      const verification = await verifyTurnstile(
+        input.turnstileToken,
+        ip,
+        env.TURNSTILE_SECRET
+      );
+      if (!verification.ok) {
+        return json({ error: verification.error }, verification.status || 400);
+      }
+    }
+
+    const rate = await enforceRateLimit(env, ip);
+    if (!rate.ok) {
+      const response = json(
+        { error: "Too many wishes from this connection. Please try again later." },
+        429
+      );
+      response.headers.set("retry-after", String(rate.retryAfter || 60));
+      return response;
+    }
+
     const result = normalizeWish(input);
     if (result.error) {
       return json({ error: result.error }, 400);
-    }
-
-    if (!env.WISHES) {
-      throw new Error("Missing KV binding: WISHES");
     }
 
     const wish = makeWish(result.wish);

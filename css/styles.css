@@ -1651,6 +1651,28 @@ body.has-dialog {
   color: #6c655a;
 }
 
+.wish-turnstile {
+  display: flex;
+  justify-content: center;
+  margin-top: 1.25rem;
+}
+
+.wish-turnstile:empty {
+  display: none;
+}
+
+.wish-turnstile iframe {
+  max-width: 100%;
+}
+
+.wish-form__verify {
+  margin: 0.45rem 0 0;
+  color: #6c655a;
+  font-size: 0.78rem;
+  line-height: 1.3;
+  text-align: center;
+}
+
 .wish-honey {
   position: absolute;
   left: -9999px;

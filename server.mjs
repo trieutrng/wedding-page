@@ -23,12 +23,17 @@ import {
   normalizeWish,
   sanitizeWishes,
 } from "./lib/wishes.mjs";
+import { hashIp, verifyTurnstile } from "./lib/security.mjs";
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const PORT = Number(process.env.PORT) || 8080;
 const HOST = process.env.HOST || "127.0.0.1";
 const DATA_DIR = path.join(ROOT, ".local");
 const DATA_FILE = path.join(DATA_DIR, "wishes.json");
+const DEFAULT_RATE_LIMIT = 20;
+const DEFAULT_RATE_WINDOW_MINUTES = 10;
+
+const rateBuckets = new Map();
 
 const MIME = {
   ".css": "text/css; charset=utf-8",
@@ -84,13 +89,14 @@ function withWishesLock(task) {
   return run;
 }
 
-function sendJson(res, status, body) {
+function sendJson(res, status, body, extraHeaders = {}) {
   const payload = JSON.stringify(body);
   res.writeHead(status, {
     "content-type": "application/json; charset=utf-8",
     "cache-control": "no-store",
     "content-length": Buffer.byteLength(payload),
     "x-content-type-options": "nosniff",
+    ...extraHeaders,
   });
   res.end(payload);
 }
@@ -101,6 +107,60 @@ function sendText(res, status, message) {
     "cache-control": "no-store",
   });
   res.end(message);
+}
+
+function turnstileSettings() {
+  const siteKey = process.env.TURNSTILE_SITE_KEY || "";
+  const secret = process.env.TURNSTILE_SECRET || "";
+  return {
+    siteKey,
+    secret,
+    enabled: Boolean(siteKey && secret),
+    misconfigured: Boolean(siteKey) !== Boolean(secret),
+  };
+}
+
+function rateSettings() {
+  const configuredLimit = Number.parseInt(process.env.WISH_RATE_LIMIT, 10);
+  const configuredWindow = Number.parseInt(process.env.WISH_RATE_WINDOW_MINUTES, 10);
+
+  return {
+    limit:
+      Number.isFinite(configuredLimit) && configuredLimit > 0
+        ? Math.min(configuredLimit, 100)
+        : DEFAULT_RATE_LIMIT,
+    windowMs:
+      (Number.isFinite(configuredWindow) && configuredWindow > 0
+        ? Math.min(configuredWindow, 1440)
+        : DEFAULT_RATE_WINDOW_MINUTES) * 60 * 1000,
+  };
+}
+
+async function enforceRateLimit(ip) {
+  if (!ip) return { ok: true };
+
+  const { limit, windowMs } = rateSettings();
+  const now = Date.now();
+  const bucket = Math.floor(now / windowMs);
+  const key = `${await hashIp(ip)}:${bucket}`;
+  const count = rateBuckets.get(key) || 0;
+
+  if (count >= limit) {
+    return {
+      ok: false,
+      retryAfter: Math.ceil((windowMs - (now % windowMs)) / 1000),
+    };
+  }
+
+  rateBuckets.set(key, count + 1);
+  if (rateBuckets.size > 5000) {
+    for (const oldKey of rateBuckets.keys()) {
+      rateBuckets.delete(oldKey);
+      if (rateBuckets.size < 2500) break;
+    }
+  }
+
+  return { ok: true };
 }
 
 async function readJsonBody(req) {
@@ -114,6 +174,19 @@ async function readJsonBody(req) {
     chunks.push(chunk);
   }
   return Buffer.concat(chunks).toString("utf8");
+}
+
+function handleConfig(req, res) {
+  if (req.method !== "GET") {
+    res.setHeader("allow", "GET");
+    sendJson(res, 405, { error: "Method not allowed." });
+    return;
+  }
+  const turnstile = turnstileSettings();
+  sendJson(res, 200, {
+    turnstileEnabled: turnstile.enabled,
+    turnstileSiteKey: turnstile.enabled ? turnstile.siteKey : "",
+  });
 }
 
 async function handleApi(req, res) {
@@ -161,6 +234,36 @@ async function handleApi(req, res) {
 
   if (typeof input.website === "string" && input.website.trim()) {
     sendJson(res, 201, { ok: true, wish: null });
+    return;
+  }
+
+  const turnstile = turnstileSettings();
+  if (turnstile.misconfigured) {
+    console.error("Turnstile is misconfigured: set both TURNSTILE_SITE_KEY and TURNSTILE_SECRET.");
+    sendJson(res, 503, { error: "Wish verification is not configured correctly." });
+    return;
+  }
+
+  if (turnstile.enabled) {
+    const verification = await verifyTurnstile(
+      input.turnstileToken,
+      "",
+      turnstile.secret
+    );
+    if (!verification.ok) {
+      sendJson(res, verification.status || 400, { error: verification.error });
+      return;
+    }
+  }
+
+  const rate = await enforceRateLimit(req.socket.remoteAddress || "");
+  if (!rate.ok) {
+    sendJson(
+      res,
+      429,
+      { error: "Too many wishes from this connection. Please try again later." },
+      { "retry-after": String(rate.retryAfter || 60) }
+    );
     return;
   }
 
@@ -245,6 +348,10 @@ await ensureDataFile();
 const server = createServer(async (req, res) => {
   try {
     const url = new URL(req.url, "http://localhost");
+    if (url.pathname === "/api/config" || url.pathname === "/api/config/") {
+      handleConfig(req, res);
+      return;
+    }
     if (url.pathname === "/api/wishes" || url.pathname === "/api/wishes/") {
       await handleApi(req, res);
       return;
@@ -261,8 +368,16 @@ const server = createServer(async (req, res) => {
 });
 
 server.listen(PORT, HOST, () => {
+  const turnstile = turnstileSettings();
+  const rate = rateSettings();
   console.log(`Wish site running at http://localhost:${PORT}`);
   console.log(`Local wishes file: ${path.relative(ROOT, DATA_FILE)}`);
+  console.log(
+    `Turnstile: ${turnstile.enabled ? "enabled" : "disabled"}${
+      turnstile.misconfigured ? " (misconfigured: set both keys)" : ""
+    }`
+  );
+  console.log(`Rate limit: ${rate.limit} per ${rate.windowMs / 60000} minutes per IP`);
   console.log("Production uses the Cloudflare Pages Function in functions/api/wishes.js.");
 });
 

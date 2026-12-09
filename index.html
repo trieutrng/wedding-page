@@ -9,7 +9,7 @@
   <link rel="icon" href="favicon.png" type="image/png">
   <link rel="preload" href="assets/fonts/display-regular.woff" as="font" type="font/woff" crossorigin>
   <link rel="preload" href="assets/fonts/body-regular.woff" as="font" type="font/woff" crossorigin>
-  <link rel="stylesheet" href="css/styles.css?v=16">
+  <link rel="stylesheet" href="css/styles.css?v=17">
 </head>
 <body>
   <!-- Decorative garden margins, shown only when the viewport is wider than
@@ -415,6 +415,9 @@
         <span class="wish-field__count" id="wish-charcount" aria-hidden="true">0 / 500</span>
       </div>
 
+      <div class="wish-turnstile" id="wish-turnstile"></div>
+      <p class="wish-form__verify" id="wish-verify-note" hidden>Protected by Cloudflare Turnstile.</p>
+
       <div class="wish-honey" aria-hidden="true">
         <label for="wish-website">Website</label>
         <input id="wish-website" name="website" type="text" tabindex="-1" autocomplete="off">
@@ -481,7 +484,7 @@
   <script src="js/main.js?v=9"></script>
   <script src="js/gallery-shuffle.js?v=4"></script>
   <script src="js/photo-preview.js?v=4"></script>
-  <script src="js/wishes.js?v=5"></script>
+  <script src="js/wishes.js?v=6"></script>
   <script src="js/record-player.js"></script>
 </body>
 </html>

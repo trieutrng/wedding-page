@@ -25,6 +25,8 @@
   const countEl = document.querySelector("#wish-charcount");
   const errorEl = document.querySelector("#wish-form-error");
   const submitButton = document.querySelector("#wish-submit");
+  const turnstileBox = document.querySelector("#wish-turnstile");
+  const verifyNote = document.querySelector("#wish-verify-note");
   const viewDialog = document.querySelector("#wish-view-dialog");
   const viewMessage = document.querySelector("#wish-view-message");
   const viewFrom = document.querySelector("#wish-view-from");
@@ -55,6 +57,14 @@
   let resizeTimer = null;
   let lastWidth = window.innerWidth;
 
+  const turnstile = {
+    enabled: false,
+    siteKey: "",
+    widgetId: null,
+    token: "",
+    scriptPromise: null,
+  };
+
   function setStatus(message, tone) {
     clearTimeout(statusTimer);
     statusEl.textContent = message;
@@ -75,6 +85,114 @@
   function updateCounter() {
     if (!countEl || !messageInput) return;
     countEl.textContent = `${messageInput.value.length} / ${MAX_MESSAGE}`;
+  }
+
+  function updateSubmitAvailability() {
+    if (!submitButton) return;
+    submitButton.disabled =
+      submitting || (turnstile.enabled && !turnstile.token);
+  }
+
+  function loadTurnstileScript() {
+    if (window.turnstile) return Promise.resolve();
+    if (turnstile.scriptPromise) return turnstile.scriptPromise;
+
+    turnstile.scriptPromise = new Promise((resolve, reject) => {
+      const script = document.createElement("script");
+      script.src =
+        "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+      script.async = true;
+      script.defer = true;
+      script.onload = () => resolve();
+      script.onerror = () => {
+        turnstile.scriptPromise = null;
+        reject(new Error("Turnstile failed to load"));
+      };
+      document.head.appendChild(script);
+    });
+
+    return turnstile.scriptPromise;
+  }
+
+  async function ensureTurnstile(reset = false) {
+    if (!turnstile.enabled || !turnstileBox || !formDialog.open) return;
+
+    try {
+      await loadTurnstileScript();
+    } catch {
+      showError(
+        "Verification could not load. Please disable content blockers and refresh the page."
+      );
+      return;
+    }
+
+    if (!window.turnstile) {
+      showError(
+        "Verification could not load. Please disable content blockers and refresh the page."
+      );
+      return;
+    }
+
+    if (turnstile.widgetId !== null) {
+      if (reset) {
+        turnstile.token = "";
+        window.turnstile.reset(turnstile.widgetId);
+        updateSubmitAvailability();
+      }
+      return;
+    }
+
+    turnstile.token = "";
+    turnstile.widgetId = window.turnstile.render(turnstileBox, {
+      sitekey: turnstile.siteKey,
+      theme: "light",
+      callback: (token) => {
+        turnstile.token = token;
+        updateSubmitAvailability();
+      },
+      "expired-callback": () => {
+        turnstile.token = "";
+        updateSubmitAvailability();
+      },
+      "timeout-callback": () => {
+        turnstile.token = "";
+        updateSubmitAvailability();
+      },
+      "error-callback": () => {
+        turnstile.token = "";
+        updateSubmitAvailability();
+        showError("Verification could not complete. Please try again.");
+      },
+    });
+    updateSubmitAvailability();
+  }
+
+  async function loadTurnstileConfig() {
+    try {
+      const response = await fetch("/api/config", {
+        headers: { accept: "application/json" },
+        cache: "no-store",
+      });
+      if (!response.ok) return;
+      const data = await response.json();
+      if (!data || !data.turnstileSiteKey) return;
+
+      turnstile.enabled = true;
+      turnstile.siteKey = data.turnstileSiteKey;
+      if (verifyNote) verifyNote.hidden = false;
+      updateSubmitAvailability();
+      if (formDialog.open) ensureTurnstile();
+    } catch {
+      /* The API will still apply its own server-side checks. */
+    }
+  }
+
+  function resetTurnstile() {
+    turnstile.token = "";
+    if (turnstile.widgetId !== null && window.turnstile) {
+      window.turnstile.reset(turnstile.widgetId);
+    }
+    updateSubmitAvailability();
   }
 
   function createNote(wish, index, interactive) {
@@ -258,7 +376,13 @@
   });
 
   [formDialog, viewDialog].forEach((dialog) => {
-    dialog.addEventListener("close", syncDialogState);
+    dialog.addEventListener("close", () => {
+      if (dialog === formDialog) {
+        turnstile.token = "";
+        updateSubmitAvailability();
+      }
+      syncDialogState();
+    });
     dialog.addEventListener("click", (event) => {
       if (event.target === dialog) dialog.close();
     });
@@ -271,6 +395,8 @@
       clearError();
       formDialog.showModal();
       syncDialogState();
+      updateSubmitAvailability();
+      void ensureTurnstile(true);
       requestAnimationFrame(() => {
         if (nameInput) nameInput.focus({ preventScroll: true });
       });
@@ -285,6 +411,10 @@
     event.preventDefault();
     if (submitting) return;
     if (!form.reportValidity()) return;
+    if (turnstile.enabled && !turnstile.token) {
+      showError("Please complete the verification and try again.");
+      return;
+    }
 
     const data = new FormData(form);
     const payload = {
@@ -292,6 +422,7 @@
       side: String(data.get("side") || ""),
       message: String(data.get("message") || ""),
       website: String(data.get("website") || ""),
+      turnstileToken: turnstile.enabled ? turnstile.token : "",
     };
 
     submitting = true;
@@ -335,6 +466,7 @@
       setStatus("Your wish has been added. Thank you!", "success");
       statusTimer = setTimeout(showCount, 6000);
     } catch (error) {
+      resetTurnstile();
       showError(
         error && error.message
           ? error.message
@@ -343,11 +475,13 @@
     } finally {
       submitting = false;
       if (submitButton) {
-        submitButton.disabled = false;
         submitButton.textContent = "send wish";
+        updateSubmitAvailability();
       }
     }
   });
+
+  loadTurnstileConfig();
 
   window.addEventListener("resize", () => {
     if (Math.abs(window.innerWidth - lastWidth) < 40) return;
