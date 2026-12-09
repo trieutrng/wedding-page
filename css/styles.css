@@ -1358,7 +1358,12 @@ p {
   animation-direction: reverse;
 }
 
-.wishes__lane:hover .wishes__track,
+@media (hover: hover) {
+  .wishes__lane:hover .wishes__track {
+    animation-play-state: paused;
+  }
+}
+
 .wishes__track:focus-within,
 .wishes__track.is-paused {
   animation-play-state: paused;

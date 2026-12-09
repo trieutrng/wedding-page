@@ -65,6 +65,35 @@
     scriptPromise: null,
   };
 
+  // Used to decide whether focus should return to a wish note after closing
+  // the reading dialog. Pointer/touch closes should release focus so the
+  // lanes start moving again; keyboard closes keep focus for navigation.
+  let lastInputWasKeyboard = false;
+
+  document.addEventListener(
+    "keydown",
+    (event) => {
+      if (
+        event.key === "Tab" ||
+        event.key === "Enter" ||
+        event.key === " " ||
+        event.key === "Spacebar" ||
+        event.key === "Escape"
+      ) {
+        lastInputWasKeyboard = true;
+      }
+    },
+    true
+  );
+
+  document.addEventListener(
+    "pointerdown",
+    () => {
+      lastInputWasKeyboard = false;
+    },
+    true
+  );
+
   function setStatus(message, tone) {
     clearTimeout(statusTimer);
     statusEl.textContent = message;
@@ -381,6 +410,19 @@
         turnstile.token = "";
         updateSubmitAvailability();
       }
+
+      if (dialog === viewDialog && !lastInputWasKeyboard) {
+        // The native dialog restores focus to the tapped wish. On touch
+        // devices that keeps :focus-within active, which pauses the lane
+        // indefinitely. Release it for pointer/touch users.
+        window.setTimeout(() => {
+          const active = document.activeElement;
+          if (active && active.classList.contains("wish-note")) {
+            active.blur();
+          }
+        }, 0);
+      }
+
       syncDialogState();
     });
     dialog.addEventListener("click", (event) => {
