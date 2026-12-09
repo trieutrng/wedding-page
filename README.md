@@ -38,7 +38,7 @@ HTTP.
 ├── css/styles.css          # All styles, colors, fonts, responsive rules
 ├── js/main.js              # Entrance animation config + trigger
 ├── js/gallery-shuffle.js   # Randomises the gallery order on each visit
-├── js/photo-preview.js     # Large polaroid hover preview
+├── js/photo-preview.js     # Large photo preview for polaroids, venue, gallery
 ├── js/wishes.js            # Rolling wish lanes, form, and reading dialogs
 ├── js/record-player.js     # Floating film-reel/SoundCloud playback control
 ├── server.mjs              # Local server + /api/wishes (JSON file storage)
@@ -95,7 +95,7 @@ All images are in `assets/images/` with descriptive names:
 
 - `hero-tulips.webp`, `hero-couple.webp`, `flower.webp` — hero collage (the pressed flower is also used as the large garden blooms; the old `star.webp` is no longer used)
 - `couple-beach.webp`, `couple-kiss.webp` — story polaroid photos
-- `couple-beach-large.webp`, `couple-kiss-large.webp` — larger versions shown in the polaroid hover preview
+- `couple-beach-large.webp`, `couple-kiss-large.webp` — larger versions shown in the polaroid preview
 - `gallery-01.webp` … `gallery-15.webp` — auto-scrolling photo gallery
 - `venue-restaurant.webp` — reception venue photo (the template's `icon-venue.webp`, `icon-shoes.webp`, `icon-lipstick.webp`, `icon-teddy.webp`, and `qr-placeholder.svg` remain in the folder but are no longer used)
 - `garden-hedge.svg` — repeating hedge artwork for the garden margins; `flower.webp` is reused as the large pressed blooms
@@ -319,12 +319,12 @@ rate limit, and reserve WAF blocks for obvious abuse.
   into view. It is disabled automatically for visitors who prefer reduced
   motion. To remove it entirely, delete the `<script src="js/main.js">` tag at
   the bottom of `index.html`.
-- Hovering (or keyboard-focusing) a polaroid shows its photo in a large,
-  dimmed overlay. Click the polaroid to pin the preview, then click elsewhere
-  or press Escape to close it. The venue photo sits in a white mat and opens
-  its large preview on click; close it with the × button, a click on the
-  backdrop, or Escape. The larger `*-large.webp` assets load only when the
-  preview is first opened.
+- Clicking or tapping a polaroid opens its photo in a large, dimmed overlay.
+  Close it with the × button, a click/tap on the backdrop or image, or Escape.
+  Polaroids are keyboard-focusable; Enter or Space opens the preview. The venue
+  photo sits in a white mat and opens its large preview on click; close it the
+  same way. The larger `*-large.webp` assets load only when the preview is
+  first opened.
 - The photo gallery between the story and reception sections scrolls
   horizontally on its own and pauses while hovered, focused, or while a
   preview is open. Each photo sits in a white mat and grows on hover; the cream

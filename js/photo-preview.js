@@ -1,10 +1,10 @@
 /**
  * Large photo preview.
  *
- * Polaroids open on hover or keyboard focus and pin on click/tap. The venue
- * and gallery photos open on click and stay pinned until the backdrop, image,
- * close button, or Escape key closes them. The thumbnail appears immediately,
- * then swaps to the high-resolution version once it has loaded.
+ * Polaroids, the venue photo, and gallery photos open on click/tap and stay
+ * pinned until the backdrop, image, close button, or Escape key closes them.
+ * The thumbnail appears immediately, then swaps to the high-resolution
+ * version once it has loaded.
  */
 (function () {
   const preview = document.querySelector(".photo-preview");
@@ -25,7 +25,6 @@
   let returnFocus = null;
   let focusTimer = null;
   let pausedTrack = null;
-  let suppressPolaroidFocus = null;
 
   const show = (trigger, img) => {
     if (current === trigger) return;
@@ -62,18 +61,7 @@
     if (returnFocus) {
       const trigger = returnFocus;
       returnFocus = null;
-
-      if (trigger.classList && trigger.classList.contains("polaroid")) {
-        // Returning focus fires the polaroid's focus handler, which would
-        // immediately reopen the hover preview. Skip that one focus event.
-        suppressPolaroidFocus = trigger;
-        trigger.focus({ preventScroll: true });
-        setTimeout(() => {
-          if (suppressPolaroidFocus === trigger) suppressPolaroidFocus = null;
-        }, 500);
-      } else {
-        trigger.focus({ preventScroll: true });
-      }
+      trigger.focus({ preventScroll: true });
     }
   };
 
@@ -110,42 +98,20 @@
     const figure = img.closest(".polaroid");
     if (!figure) return;
 
-    figure.classList.add("is-zoomable");
-    figure.tabIndex = 0;
-    figure.setAttribute("role", "button");
-    figure.setAttribute(
+    // A transparent, native button over the whole polaroid is the most
+    // reliable touch target. It avoids the hover-first behaviour some mobile
+    // browsers apply to focusable non-button elements.
+    const openButton = document.createElement("button");
+    openButton.type = "button";
+    openButton.className = "polaroid__open";
+    openButton.setAttribute(
       "aria-label",
       img.alt ? `View larger photo: ${img.alt}` : "View photo larger"
     );
-
-    figure.addEventListener("mouseenter", () => {
-      if (!pinned) show(figure, img);
+    openButton.addEventListener("click", (event) => {
+      openPinned(openButton, img, event.detail === 0);
     });
-    figure.addEventListener("mouseleave", () => {
-      // Keep it open when the figure has keyboard focus.
-      if (!pinned && document.activeElement !== figure) hide();
-    });
-    figure.addEventListener("focus", () => {
-      if (suppressPolaroidFocus === figure) {
-        suppressPolaroidFocus = null;
-        return;
-      }
-      if (!pinned) show(figure, img);
-    });
-    figure.addEventListener("blur", () => {
-      if (!pinned) hide();
-    });
-
-    // Taps/clicks pin the preview so it can be closed with the × or by
-    // tapping outside. Restore focus only for keyboard activation.
-    figure.addEventListener("click", (event) => {
-      openPinned(figure, img, event.detail === 0);
-    });
-    figure.addEventListener("keydown", (event) => {
-      if (event.key !== "Enter" && event.key !== " " && event.key !== "Spacebar") return;
-      event.preventDefault();
-      openPinned(figure, img, true);
-    });
+    figure.appendChild(openButton);
   });
 
   clickPhotos.forEach((trigger) => {
