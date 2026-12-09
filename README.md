@@ -4,9 +4,10 @@ A local, editable version of the Canva wedding site at
 `https://walrus-5z00yd.my.canva.site/`.
 
 The site is a single scrapbook-style page with no build step, plus a small
-serverless function for the rolling wishes section. It uses the original template's fonts,
+serverless function for the rolling wishes section. It keeps the template's
 photos, stickers, and artwork, rebuilt as clean HTML/CSS so you can customize
-it easily.
+it easily. The display and body typefaces are Vietnamese-capable stand-ins for
+the original Canva fonts.
 
 ## Run it locally
 
@@ -40,6 +41,7 @@ HTTP.
 ├── js/gallery-shuffle.js   # Randomises the gallery order on each visit
 ├── js/photo-preview.js     # Large photo preview for polaroids, venue, gallery
 ├── js/wishes.js            # Rolling wish lanes, form, and reading dialogs
+├── js/countdown.js         # Wedding date + live countdown in the hero
 ├── js/record-player.js     # Floating film-reel/SoundCloud playback control
 ├── server.mjs              # Local server + /api/wishes (JSON file storage)
 ├── lib/
@@ -51,7 +53,7 @@ HTTP.
 │       └── config.js       # Public Turnstile site-key config
 ├── .local/                 # Local wishes JSON (created by server.mjs, ignored)
 ├── assets/
-│   ├── fonts/              # Fonts extracted from the original Canva export
+│   ├── fonts/              # Self-hosted Vietnamese/Latin font subsets + licences
 │   └── images/             # Optimized photos, stickers, paper textures
 ├── favicon.png
 └── source-canva/           # Original Canva export, kept for reference
@@ -74,14 +76,14 @@ each section. The main edits:
 | What | Where |
 | --- | --- |
 | Couple names | Hero `<h1>`; contact cards at the bottom |
-| Date + venue | Hero `.hero__date`; program band `.program__date` |
+| Wedding date | The `<time>` in the hero, and the `WEDDING` date in `js/countdown.js` (local midnight) |
+| Venue | `.program__date` and the reception card in `index.html` |
 | RSVP link | The hero `.button` `href` (currently scrolls to `#contact`) |
 | Story paragraph | `.story__text` |
 | Venue + map | The venue `.reception-card` and the Google Maps `<iframe>` in `.reception__map` |
 | Program times | `.program__list` |
 | Wishes copy + form | `.wishes` section in `index.html`; form fields in `#wish-form-dialog` |
 | Wishes limits + storage | `lib/wishes.mjs` (shared limits), `server.mjs` (local), `functions/api/wishes.js` (production) |
-| Phone / email | `.contact-card` links (`tel:` and `mailto:`) |
 | Page title + description | `<title>` and `<meta name="description">` in `<head>` |
 | Entrance animations | `js/main.js` (start offsets, rotation, stagger per block) |
 | Polaroid & venue photos | `.polaroid__photo` and `.reception__photo` in `index.html`; set `data-preview` to the larger image shown in the preview |
@@ -121,9 +123,22 @@ Edit the CSS variables at the top of `css/styles.css`:
 }
 ```
 
-The typewriter display font and serif body font are in `assets/fonts/` and were
-extracted from the original Canva export. Use them only as permitted by your
-Canva template/licence.
+The site uses three open-source Google Fonts with Vietnamese glyphs:
+
+- **Pacifico** for the hero couple names and tagline.
+- **Mansalva** for the handwritten display text (section titles, date,
+  countdown, buttons, and labels).
+- **EB Garamond** for the serif body text.
+
+All are self-hosted in `assets/fonts/` as WOFF2 files split into Vietnamese,
+Latin Extended, and basic Latin subsets. The browser only downloads the subset
+it needs. The body files are metric-scaled to keep the original Canva text
+size. Their licences are in `assets/fonts/OFL-Pacifico.txt`,
+`assets/fonts/OFL-Mansalva.txt`, and `assets/fonts/OFL-EBGaramond.txt`.
+
+To update the fonts, keep the same family names (`Script`, `Display`, and
+`Body`) and replace the files, or edit the `@font-face` blocks at the top of
+`css/styles.css`.
 
 ## Deploying — wishes on Cloudflare (free)
 

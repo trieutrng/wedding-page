@@ -31,7 +31,7 @@
     { sel: ".hero__flower--two", x: -11.1, y: -16.8, r: 3, base: 18, delay: 0.2 },
     { sel: ".hero__flower--three", x: -38.3, y: -18.7, r: 1, base: 6, delay: 0.24 },
     { sel: ".hero__title", x: 60.1, y: -33.7, r: -5, delay: 0.12 },
-    { sel: ".hero__date", x: 54.9, y: 18.4, r: 5, delay: 0.3 },
+    { sel: ".hero__countdown", x: 54.9, y: 18.4, r: 5, delay: 0.3 },
     { sel: ".hero__content .button", x: 40.6, y: 10.9, r: -5, delay: 0.42 },
 
     /* Story */

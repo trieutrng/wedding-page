@@ -4,12 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <script>document.documentElement.classList.add("js-anim");</script>
-  <title>Our Wedding — Save the Date</title>
-  <meta name="description" content="Celebrate our wedding with us — save the date, venue details, program, wishes, and contacts.">
+  <title>Tú Quỳnh &amp; Khắc Triệu — Save the Date</title>
+  <meta name="description" content="Tú Quỳnh and Khắc Triệu are getting married on 23 January 2027.">
   <link rel="icon" href="favicon.png" type="image/png">
-  <link rel="preload" href="assets/fonts/display-regular.woff" as="font" type="font/woff" crossorigin>
-  <link rel="preload" href="assets/fonts/body-regular.woff" as="font" type="font/woff" crossorigin>
-  <link rel="stylesheet" href="css/styles.css?v=19">
+  <link rel="preload" href="assets/fonts/mansalva-400-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/pacifico-400-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/eb-garamond-400-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/styles.css?v=28">
 </head>
 <body>
   <!-- Decorative garden margins, shown only when the viewport is wider than
@@ -45,16 +46,36 @@
 
       <div class="hero__content">
         <h1 class="display hero__title" id="hero-title">
-          <span class="hero__line">jerome bañez</span>
-          <span class="hero__line">&amp; daphne cruz</span>
-          <span class="hero__line hero__line--said">said &ldquo;i do!&rdquo;</span>
+          <span class="hero__line hero__line--name">Tú Quỳnh</span>
+          <span class="hero__line hero__line--name">&amp; Khắc Triệu</span>
+          <span class="hero__line hero__line--married">are getting married</span>
         </h1>
-        <p class="hero__date">
-          Celebrate our union with us on June 15, 2030,<br>
-          at Playa Events Hall.
-        </p>
-        <!-- EDIT: point this at your RSVP form, or leave #contact to scroll to the contact section. -->
-        <a class="button" href="#contact">rsvp</a>
+        <div class="hero__countdown" id="hero-countdown" role="group" aria-label="Wedding date and countdown">
+          <p class="hero__wedding-date">
+            <time datetime="2027-01-23">23<span class="hero__date-sep">/</span>01<span class="hero__date-sep">/</span>2027</time>
+          </p>
+          <p class="hero__wedding-dayname">Saturday</p>
+          <div class="countdown" id="countdown" role="timer" aria-label="Countdown to 23 January 2027" hidden>
+            <div class="countdown__unit">
+              <span class="countdown__value" data-countdown="days">00</span>
+              <span class="countdown__label">days</span>
+            </div>
+            <div class="countdown__unit">
+              <span class="countdown__value" data-countdown="hours">00</span>
+              <span class="countdown__label">hours</span>
+            </div>
+            <div class="countdown__unit">
+              <span class="countdown__value" data-countdown="minutes">00</span>
+              <span class="countdown__label">minutes</span>
+            </div>
+            <div class="countdown__unit">
+              <span class="countdown__value" data-countdown="seconds">00</span>
+              <span class="countdown__label">seconds</span>
+            </div>
+          </div>
+        </div>
+        <!-- EDIT: point this at your RSVP form, or leave #reception to scroll to the venue. -->
+        <a class="button" href="#reception">Địa điểm</a>
       </div>
 
     </section>
@@ -72,12 +93,10 @@
       </div>
 
       <div class="story__content">
-        <h2 class="display story__title" id="story-title">the biggest party <br>of our lives</h2>
+        <h2 class="display story__title" id="story-title">Ngày trọng đại</h2>
         <p class="story__text">
-          Write a paragraph that tells your story as a couple. You can include details like how you
-          met, your journey together, and what makes your relationship unique. This is your chance
-          to share your personality and connect with your guests, giving them a glimpse into your
-          love story and what this special day means to you.
+          Sau nhiều năm đồng hành và thấu hiểu, Triệu và Quỳnh quyết định về chung một nhà. Rất mong
+          được đón tiếp mọi người tại lễ cưới để cùng chia sẻ niềm vui này.
         </p>
       </div>
 
@@ -224,7 +243,7 @@
       </div>
       <img class="deco reception__flower" src="assets/images/flower.webp" alt="" aria-hidden="true">
 
-      <h2 class="display reception__title" id="reception-title">about the reception</h2>
+      <h2 class="display reception__title" id="reception-title">Địa điểm</h2>
 
       <div class="reception__grid">
         <article class="reception-card">
@@ -235,10 +254,10 @@
               <img src="assets/images/venue-restaurant.webp" alt="The Nhà Hàng Bình Minh restaurant exterior" width="800" height="533" decoding="async">
             </button>
           </div>
-          <h3 class="display">venue</h3>
+          <h3 class="display">Nhà Hàng Bình Minh</h3>
           <p>
-            We&rsquo;re celebrating at Playa Events Hall, a cozy indoor venue with just the right
-            space for great food, stories, and a bit of dancing.
+            Sảnh Sao Biển<br>
+            211 Lê Lợi, Phường Phan Thiết, Lâm Đồng (Bình Thuận)
           </p>
         </article>
 
@@ -258,12 +277,11 @@
 
     <!-- ============================================================
          PROGRAM
-         EDIT: date, venue, times, and event names.
+         EDIT: times and event names.
          ============================================================ -->
     <section class="program" id="program" aria-labelledby="program-title">
       <div class="program__band">
-        <p class="program__date display">june 15, 2030 &bull; playa events hall</p>
-        <h2 class="display program__title" id="program-title">program of events</h2>
+        <h2 class="display program__title" id="program-title">Timeline</h2>
       </div>
 
       <div class="map-window map-window--program-left" aria-hidden="true">
@@ -283,20 +301,20 @@
 
         <ol class="program__list">
           <li>
-            <span class="program__time display">4:30 PM</span>
-            <span class="program__event display">Arrival &amp; Welcome Drinks</span>
+            <span class="program__time display">11:00</span>
+            <span class="program__event display">Đón khách</span>
           </li>
           <li>
-            <span class="program__time display">5:30 PM</span>
-            <span class="program__event display">Dinner is served!</span>
+            <span class="program__time display">12:00</span>
+            <span class="program__event display">Lễ cưới</span>
           </li>
           <li>
-            <span class="program__time display">6:30 PM</span>
-            <span class="program__event display">Toasts &amp; Short Program</span>
+            <span class="program__time display">12:30</span>
+            <span class="program__event display">Khai tiệc</span>
           </li>
           <li>
-            <span class="program__time display">8:00 PM</span>
-            <span class="program__event display">Dancing, KTV &amp; Open Bar</span>
+            <span class="program__time display">13:30</span>
+            <span class="program__event display">Tung hoa cưới</span>
           </li>
         </ol>
       </div>
@@ -313,19 +331,18 @@
       </div>
 
       <div class="wishes__inner">
-        <h2 class="display wishes__title" id="wishes-title">wishes for the couple</h2>
+        <h2 class="display wishes__title" id="wishes-title">Gửi lời chúc</h2>
         <p class="wishes__intro">
-          Your words are the keepsake we&rsquo;ll treasure most. Leave a wish, a little advice,
-          or a memory for us to open on our wedding day.
+          Chúng mình vô cùng trân quý khi nhận được những lời chúc phúc từ mọi người!
         </p>
 
         <div class="wishes__actions">
           <button class="button wishes__open" id="open-wish-form" type="button"
-            aria-haspopup="dialog" aria-controls="wish-form-dialog">give a wish</button>
+            aria-haspopup="dialog" aria-controls="wish-form-dialog">Gửi lời chúc</button>
         </div>
 
-        <p class="wishes__status" id="wishes-status" role="status" aria-live="polite">gathering the wishes&hellip;</p>
-        <div class="wishes__lanes" id="wishes-lanes" role="group" aria-label="Wishes from friends and family" hidden>
+        <p class="wishes__status" id="wishes-status" role="status" aria-live="polite">Đang gom những lời chúc&hellip;</p>
+        <div class="wishes__lanes" id="wishes-lanes" role="group" aria-label="Lời chúc từ bạn bè và gia đình" hidden>
           <div class="wishes__lane">
             <div class="wishes__track">
               <div class="wishes__group" data-wishes-lane="1"></div>
@@ -345,7 +362,7 @@
 
     <!-- ============================================================
          CONTACT
-         EDIT: names, phone numbers, and email addresses.
+         EDIT: names and closing message.
          ============================================================ -->
     <section class="contact" id="contact" aria-labelledby="contact-title">
       <img class="deco contact__paper" src="assets/images/torn-paper.webp" alt="" aria-hidden="true">
@@ -353,28 +370,12 @@
 
       <div class="contact__inner">
         <h2 class="display contact__title" id="contact-title">
-          for related questions or concerns, please contact:
+          Cảm ơn vì đã hiện diện trong ngày đặc biệt của gia đình chúng tôi.
         </h2>
 
-        <div class="contact__grid">
+        <div class="contact__grid contact__grid--single">
           <article class="contact-card">
-            <h3 class="display">jerome bañez</h3>
-            <dl>
-              <dt>Phone</dt>
-              <dd><a href="tel:+11234567890">(123) 456-7890</a></dd>
-              <dt>Email</dt>
-              <dd><a href="mailto:hello@reallygreatsite.com">hello@reallygreatsite.com</a></dd>
-            </dl>
-          </article>
-
-          <article class="contact-card">
-            <h3 class="display">daphne cruz</h3>
-            <dl>
-              <dt>Phone</dt>
-              <dd><a href="tel:+11234567890">(123) 456-7890</a></dd>
-              <dt>Email</dt>
-              <dd><a href="mailto:hello@reallygreatsite.com">hello@reallygreatsite.com</a></dd>
-            </dl>
+            <h3 class="display">Tú Quỳnh<br>&amp; Khắc Triệu</h3>
           </article>
         </div>
       </div>
@@ -385,38 +386,38 @@
 
   <!-- Wish form -->
   <dialog class="wish-dialog wish-form-dialog" id="wish-form-dialog" aria-labelledby="wish-form-title">
-    <button class="wish-dialog__close" type="button" data-close-dialog aria-label="Close wish form">&times;</button>
-    <h2 class="display wish-dialog__title" id="wish-form-title">leave a wish</h2>
-    <p class="wish-dialog__intro">A few words for us to keep. We&rsquo;ll read every one.</p>
+    <button class="wish-dialog__close" type="button" data-close-dialog aria-label="Đóng biểu mẫu lời chúc">&times;</button>
+    <h2 class="display wish-dialog__title" id="wish-form-title">Để lại lời chúc</h2>
+    <p class="wish-dialog__intro">Một vài lời nhắn để chúng mình lưu giữ. Chúng mình sẽ đọc từng lời.</p>
 
     <form class="wish-form" id="wish-form">
       <div class="wish-field">
-        <label for="wish-name">your name</label>
+        <label for="wish-name">Tên của bạn</label>
         <input id="wish-name" name="name" type="text" maxlength="60" autocomplete="name" required>
       </div>
 
       <fieldset class="wish-field wish-field--side">
-        <legend>you are a friend of</legend>
+        <legend>Bạn là bạn của</legend>
         <div class="wish-options">
           <label class="wish-option">
             <input type="radio" name="side" value="bride" required>
-            <span>the bride</span>
+            <span>cô dâu</span>
           </label>
           <label class="wish-option">
             <input type="radio" name="side" value="groom" required>
-            <span>the groom</span>
+            <span>chú rể</span>
           </label>
         </div>
       </fieldset>
 
       <div class="wish-field">
-        <label for="wish-message">your wish</label>
+        <label for="wish-message">Lời chúc của bạn</label>
         <textarea id="wish-message" name="message" rows="4" maxlength="500" required></textarea>
         <span class="wish-field__count" id="wish-charcount" aria-hidden="true">0 / 500</span>
       </div>
 
       <div class="wish-turnstile" id="wish-turnstile"></div>
-      <p class="wish-form__verify" id="wish-verify-note" hidden>Protected by Cloudflare Turnstile.</p>
+      <p class="wish-form__verify" id="wish-verify-note" hidden>Được bảo vệ bởi Cloudflare Turnstile.</p>
 
       <div class="wish-honey" aria-hidden="true">
         <label for="wish-website">Website</label>
@@ -424,16 +425,16 @@
       </div>
 
       <p class="wish-form__error" id="wish-form-error" role="alert" hidden></p>
-      <button class="button wish-form__submit" id="wish-submit" type="submit">send wish</button>
+      <button class="button wish-form__submit" id="wish-submit" type="submit">Gửi lời chúc</button>
     </form>
   </dialog>
 
   <!-- Reading a wish -->
   <dialog class="wish-dialog wish-view-dialog" id="wish-view-dialog" aria-labelledby="wish-view-title">
-    <button class="wish-dialog__close" type="button" data-close-dialog aria-label="Close wish">&times;</button>
-    <h2 class="sr-only" id="wish-view-title">a wish for the couple</h2>
-    <div class="wish-view__seal" aria-hidden="true">j &amp; d</div>
-    <p class="wish-view__eyebrow display">a wish for the couple</p>
+    <button class="wish-dialog__close" type="button" data-close-dialog aria-label="Đóng lời chúc">&times;</button>
+    <h2 class="sr-only" id="wish-view-title">Lời chúc dành cho hai bạn</h2>
+    <div class="wish-view__seal" aria-hidden="true">q &amp; t</div>
+    <p class="wish-view__eyebrow display">Lời chúc dành cho hai bạn</p>
     <blockquote class="wish-view__message" id="wish-view-message"></blockquote>
     <p class="wish-view__from" id="wish-view-from"></p>
     <p class="wish-view__side" id="wish-view-side"></p>
@@ -481,10 +482,11 @@
   </button>
 
   <script src="https://w.soundcloud.com/player/api.js"></script>
-  <script src="js/main.js?v=9"></script>
+  <script src="js/countdown.js?v=1"></script>
+  <script src="js/main.js?v=11"></script>
   <script src="js/gallery-shuffle.js?v=4"></script>
   <script src="js/photo-preview.js?v=6"></script>
-  <script src="js/wishes.js?v=7"></script>
+  <script src="js/wishes.js?v=8"></script>
   <script src="js/record-player.js"></script>
 </body>
 </html>

@@ -103,8 +103,8 @@
 
   function countMessage() {
     const count = wishes.length;
-    if (count === 0) return "no wishes yet — yours could be the first.";
-    return count === 1 ? "1 wish so far." : `${count} wishes so far.`;
+    if (count === 0) return "Chưa có lời chúc nào — hãy là người đầu tiên nhé.";
+    return count === 1 ? "Đã có 1 lời chúc." : `Đã có ${count} lời chúc.`;
   }
 
   function showCount() {
@@ -150,14 +150,14 @@
       await loadTurnstileScript();
     } catch {
       showError(
-        "Verification could not load. Please disable content blockers and refresh the page."
+        "Không thể tải bước xác minh. Vui lòng tắt trình chặn nội dung và tải lại trang."
       );
       return;
     }
 
     if (!window.turnstile) {
       showError(
-        "Verification could not load. Please disable content blockers and refresh the page."
+        "Không thể tải bước xác minh. Vui lòng tắt trình chặn nội dung và tải lại trang."
       );
       return;
     }
@@ -190,7 +190,7 @@
       "error-callback": () => {
         turnstile.token = "";
         updateSubmitAvailability();
-        showError("Verification could not complete. Please try again.");
+        showError("Không thể hoàn tất bước xác minh. Vui lòng thử lại.");
       },
     });
     updateSubmitAvailability();
@@ -239,7 +239,7 @@
       note.tabIndex = -1;
       note.setAttribute("aria-hidden", "true");
     } else {
-      note.setAttribute("aria-label", `Read wish from ${wish.name || "a friend"}`);
+      note.setAttribute("aria-label", `Đọc lời chúc từ ${wish.name || "một người bạn"}`);
     }
 
     const quote = document.createElement("span");
@@ -253,12 +253,12 @@
 
     const from = document.createElement("span");
     from.className = "wish-note__from";
-    from.textContent = `— ${wish.name || "a friend"}`;
+    from.textContent = `— ${wish.name || "một người bạn"}`;
 
     const side = document.createElement("span");
     side.className = "wish-note__side";
     side.textContent =
-      wish.side === "bride" ? "friend of the bride" : "friend of the groom";
+      wish.side === "bride" ? "bạn của cô dâu" : "bạn của chú rể";
 
     note.append(quote, message, from, side);
     note.addEventListener("click", () => openWish(wish));
@@ -346,9 +346,9 @@
 
   function openWish(wish) {
     viewMessage.textContent = wish.message || "";
-    viewFrom.textContent = `— ${wish.name || "a friend"}`;
+    viewFrom.textContent = `— ${wish.name || "một người bạn"}`;
     viewSide.textContent =
-      wish.side === "bride" ? "friend of the bride" : "friend of the groom";
+      wish.side === "bride" ? "bạn của cô dâu" : "bạn của chú rể";
     viewDialog.showModal();
     syncDialogState();
     const close = viewDialog.querySelector(".wish-dialog__close");
@@ -378,7 +378,7 @@
   async function loadWishes() {
     if (loadingStarted) return;
     loadingStarted = true;
-    setStatus("gathering the wishes…");
+    setStatus("Đang gom những lời chúc…");
     try {
       const response = await fetch("/api/wishes", {
         headers: { accept: "application/json" },
@@ -393,7 +393,7 @@
     } catch {
       wishes = [];
       renderLanes();
-      setStatus("The wish table couldn’t be reached. Please try again in a moment.", "error");
+      setStatus("Không thể tải lời chúc. Vui lòng thử lại sau giây lát.", "error");
     }
   }
 
@@ -454,7 +454,7 @@
     if (submitting) return;
     if (!form.reportValidity()) return;
     if (turnstile.enabled && !turnstile.token) {
-      showError("Please complete the verification and try again.");
+      showError("Vui lòng hoàn tất bước xác minh và thử lại.");
       return;
     }
 
@@ -471,7 +471,7 @@
     clearError();
     if (submitButton) {
       submitButton.disabled = true;
-      submitButton.textContent = "sending…";
+      submitButton.textContent = "Đang gửi…";
     }
 
     try {
@@ -493,7 +493,7 @@
 
       if (!response.ok) {
         throw new Error(
-          (body && body.error) || "Your wish could not be saved. Please try again."
+          (body && body.error) || "Không thể lưu lời chúc. Vui lòng thử lại."
         );
       }
 
@@ -505,19 +505,19 @@
       form.reset();
       updateCounter();
       formDialog.close();
-      setStatus("Your wish has been added. Thank you!", "success");
+      setStatus("Lời chúc của bạn đã được gửi. Cảm ơn bạn!", "success");
       statusTimer = setTimeout(showCount, 6000);
     } catch (error) {
       resetTurnstile();
       showError(
         error && error.message
           ? error.message
-          : "Your wish could not be saved. Please try again."
+          : "Không thể lưu lời chúc. Vui lòng thử lại."
       );
     } finally {
       submitting = false;
       if (submitButton) {
-        submitButton.textContent = "send wish";
+        submitButton.textContent = "Gửi lời chúc";
         updateSubmitAvailability();
       }
     }
