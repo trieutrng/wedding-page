@@ -128,13 +128,13 @@ The site uses three open-source Google Fonts with Vietnamese glyphs:
 - **Pacifico** for the hero couple names and tagline.
 - **Mansalva** for the handwritten display text (section titles, date,
   countdown, buttons, and labels).
-- **EB Garamond** for the serif body text.
+- **LXGW WenKai Mono TC** for the monospaced Kai body text.
 
 All are self-hosted in `assets/fonts/` as WOFF2 files split into Vietnamese,
 Latin Extended, and basic Latin subsets. The browser only downloads the subset
-it needs. The body files are metric-scaled to keep the original Canva text
-size. Their licences are in `assets/fonts/OFL-Pacifico.txt`,
-`assets/fonts/OFL-Mansalva.txt`, and `assets/fonts/OFL-EBGaramond.txt`.
+it needs. Their licences are in `assets/fonts/OFL-Pacifico.txt`,
+`assets/fonts/OFL-Mansalva.txt`, and
+`assets/fonts/OFL-LXGWWenKaiMonoTC.txt`.
 
 To update the fonts, keep the same family names (`Script`, `Display`, and
 `Body`) and replace the files, or edit the `@font-face` blocks at the top of
