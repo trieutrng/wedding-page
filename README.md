@@ -123,22 +123,16 @@ Edit the CSS variables at the top of `css/styles.css`:
 }
 ```
 
-The site uses three open-source Google Fonts with Vietnamese glyphs:
+The site uses one open-source Google Font with Vietnamese glyphs:
+**LXGW WenKai Mono TC**, a monospaced Kai face used for all display and body
+text.
 
-- **Pacifico** for the hero couple names and tagline.
-- **Mansalva** for the handwritten display text (section titles, date,
-  countdown, buttons, and labels).
-- **LXGW WenKai Mono TC** for the monospaced Kai body text.
-
-All are self-hosted in `assets/fonts/` as WOFF2 files split into Vietnamese,
+It is self-hosted in `assets/fonts/` as WOFF2 files split into Vietnamese,
 Latin Extended, and basic Latin subsets. The browser only downloads the subset
-it needs. Their licences are in `assets/fonts/OFL-Pacifico.txt`,
-`assets/fonts/OFL-Mansalva.txt`, and
-`assets/fonts/OFL-LXGWWenKaiMonoTC.txt`.
+it needs. Its licence is in `assets/fonts/OFL-LXGWWenKaiMonoTC.txt`.
 
-To update the fonts, keep the same family names (`Script`, `Display`, and
-`Body`) and replace the files, or edit the `@font-face` blocks at the top of
-`css/styles.css`.
+To update the font, keep the `Body` family name and replace the files, or edit
+the `@font-face` blocks at the top of `css/styles.css`.
 
 ## Deploying — wishes on Cloudflare (free)
 
